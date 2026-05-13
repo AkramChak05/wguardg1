@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>W-GUARD-G1 — Plateforme Industrielle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<style>
+  :root {
+    --bg: #060A14;
+    --bg2: #0C1428;
+    --bg3: #0F1A35;
+    --surface: #111E3A;
+    --surface2: #1A2B50;
+    --border: rgba(59,130,246,0.15);
+    --border2: rgba(59,130,246,0.3);
+    --accent: #3B82F6;
+    --accent2: #60A5FA;
+    --accent3: #93C5FD;
+    --green: #10B981;
+    --green2: #6EE7B7;
+    --amber: #F59E0B;
+    --red: #EF4444;
+    --orange: #F97316;
+    --teal: #14B8A6;
+    --purple: #8B5CF6;
+    --text: #F1F5F9;
+    --text2: #94A3B8;
+    --text3: #475569;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'Inter', sans-serif;
+    --display: 'Syne', sans-serif;
+    --sidebar: 260px;
+    --topbar: 64px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100dvh; overflow-x: hidden; }
+
+  /* ========== SIDEBAR ========== */
+  .sidebar {
+    position: fixed; left: 0; top: 0; bottom: 0; width: var(--sidebar);
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    z-index: 200;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .sidebar-logo {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--display); font-weight: 800; font-size: 14px; color: #fff;
+    letter-spacing: -0.5px; flex-shrink: 0;
+  }
+  .logo-text { font-family: var(--display); font-weight: 700; font-size: 16px; letter-spacing: 0.5px; }
+  .logo-sub { font-size: 10px; color: var(--text2); font-family: var(--mono); letter-spacing: 1px; }
+
+  .profile-section { padding: 16px; border-bottom: 1px solid var(--border); }
+  .profile-label { font-size: 10px; color: var(--text3); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 8px; font-family: var(--mono); }
+  .profile-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px; font-family: var(--display);
+    margin-right: 10px; flex-shrink: 0;
+  }
+  .profile-info { display: flex; align-items: center; margin-top: 10px; }
+  .profile-name { font-size: 13px; font-weight: 500; }
+  .profile-role { font-size: 11px; color: var(--text2); margin-top: 1px; }
+  .profile-badge {
+    margin-left: auto;
+    font-size: 9px; font-family: var(--mono);
+    padding: 2px 6px; border-radius: 4px;
+    border: 1px solid;
+  }
+
+  .nav-section { flex: 1; padding: 12px 0; overflow-y: auto; }
+  .nav-group-label { font-size: 10px; color: var(--text3); letter-spacing: 1.5px; text-transform: uppercase; font-family: var(--mono); padding: 8px 20px 4px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 20px;
+    color: var(--text2); font-size: 13px;
+    cursor: pointer; transition: all 0.15s;
+    border-left: 2px solid transparent;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .nav-item:hover { background: var(--surface); color: var(--text); }
+  .nav-item.active { color: var(--accent2); border-left-color: var(--accent); background: rgba(59,130,246,0.07); }
+  .nav-item i { width: 16px; text-align: center; font-size: 14px; }
+  .nav-badge { margin-left: auto; background: var(--red); color: #fff; font-size: 10px; font-family: var(--mono); padding: 1px 6px; border-radius: 10px; }
+
+  .sidebar-bottom { padding: 16px; border-top: 1px solid var(--border); }
+  .device-status { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .device-status-label { font-size: 10px; color: var(--text3); font-family: var(--mono); letter-spacing: 1px; }
+  .device-status-val { font-size: 12px; color: var(--green); font-family: var(--mono); display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+  .pulse { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; flex-shrink: 0; }
+  @keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.3} }
+
+  /* Sidebar overlay for mobile */
+  .sidebar-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 150;
+    backdrop-filter: blur(2px);
+  }
+  .sidebar-overlay.visible { display: block; }
+
+  /* ========== MAIN LAYOUT ========== */
+  .main {
+    margin-left: var(--sidebar);
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    transition: margin-left 0.3s ease;
+  }
+
+  /* ========== TOPBAR ========== */
+  .topbar {
+    height: var(--topbar);
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px 0 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    gap: 12px;
+  }
+  .topbar-left { flex: 1; min-width: 0; }
+  .topbar-title { font-family: var(--display); font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topbar-subtitle { font-size: 11px; color: var(--text2); font-family: var(--mono); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+  /* Hamburger button — hidden on desktop */
+  .menu-btn {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text2);
+    width: 36px; height: 36px;
+    align-items: center; justify-content: center;
+    cursor: pointer; font-size: 16px;
+    -webkit-tap-highlight-color: transparent;
+    flex-shrink: 0;
+  }
+
+  .tb-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text2);
+    font-size: 13px;
+    padding: 7px 14px;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+    transition: all 0.15s;
+    font-family: var(--sans);
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tb-btn:hover { border-color: var(--border2); color: var(--text); }
+  .tb-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .tb-btn.primary:hover { background: var(--accent2); }
+  .tb-btn .btn-text { /* hide text on mobile */ }
+
+  .content { padding: 24px; flex: 1; }
+
+  /* ========== PROFILE SELECTION ========== */
+  .profile-selection-screen {
+    position: fixed; inset: 0;
+    background: var(--bg);
+    z-index: 1000;
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px;
+  }
+  .profile-selection-card {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 24px;
+    padding: 36px 32px;
+    max-width: 500px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 25px 50px -12px rgba(0,0,0,0.6);
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .profile-selection-card h1 { font-family: var(--display); font-size: 26px; margin-bottom: 8px; }
+  .profile-selection-card p { color: var(--text2); font-size: 14px; margin-bottom: 28px; }
+  .profile-buttons { display: flex; flex-direction: column; gap: 10px; }
+  .profile-btn {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    cursor: pointer; transition: all 0.2s;
+    text-align: left;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .profile-btn:hover, .profile-btn:active { border-color: var(--accent); background: rgba(59,130,246,0.1); transform: translateX(4px); }
+  .profile-btn-avatar { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; font-family: var(--display); flex-shrink: 0; }
+  .profile-btn-info { flex: 1; min-width: 0; }
+  .profile-btn-name { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .profile-btn-role { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .profile-btn-badge { font-size: 10px; padding: 2px 8px; border-radius: 20px; font-family: var(--mono); white-space: nowrap; flex-shrink: 0; }
+  .hidden { display: none !important; }
+
+  /* ========== KPI GRID ========== */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 20px; }
+  .kpi-card {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 18px; position: relative; overflow: hidden; transition: border-color 0.2s;
+  }
+  .kpi-card:hover { border-color: var(--border2); }
+  .kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; }
+  .kpi-card.blue::before { background: var(--accent); }
+  .kpi-card.green::before { background: var(--green); }
+  .kpi-card.amber::before { background: var(--amber); }
+  .kpi-card.red::before { background: var(--red); }
+  .kpi-card.purple::before { background: var(--purple); }
+  .kpi-label { font-size: 10px; color: var(--text2); font-family: var(--mono); letter-spacing: 0.5px; margin-bottom: 8px; }
+  .kpi-val { font-family: var(--display); font-size: 26px; font-weight: 700; line-height: 1; margin-bottom: 6px; }
+  .kpi-sub { font-size: 12px; color: var(--text2); display: flex; align-items: center; gap: 4px; }
+  .kpi-trend { font-size: 11px; padding: 2px 6px; border-radius: 4px; font-family: var(--mono); }
+  .kpi-trend.up { background: rgba(16,185,129,0.15); color: var(--green2); }
+  .kpi-trend.dn { background: rgba(239,68,68,0.15); color: #FCA5A5; }
+  .kpi-icon { position: absolute; right: 14px; top: 14px; font-size: 18px; opacity: 0.15; }
+
+  /* ========== GRID LAYOUTS ========== */
+  .row { display: grid; gap: 16px; margin-bottom: 20px; }
+  .row-2 { grid-template-columns: 1fr 1fr; }
+  .row-3-1 { grid-template-columns: 2fr 1fr; }
+  .row-1-2 { grid-template-columns: 1fr 2fr; }
+  .row-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+  /* ========== CARDS ========== */
+  .card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 0; }
+  .card-header { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .card-title { font-family: var(--display); font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .card-body { padding: 18px; }
+  .card-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  /* ========== ALERTS ========== */
+  .alert-list { display: flex; flex-direction: column; gap: 8px; }
+  .alert-item {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; display: flex; align-items: flex-start; gap: 12px;
+    cursor: pointer; transition: border-color 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .alert-item:hover { border-color: var(--border2); }
+  .alert-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+  .alert-content { flex: 1; min-width: 0; }
+  .alert-title { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+  .alert-desc { font-size: 11px; color: var(--text2); font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .alert-time { font-size: 10px; color: var(--text3); font-family: var(--mono); white-space: nowrap; }
+  .alert-sev { font-size: 10px; padding: 2px 8px; border-radius: 4px; font-family: var(--mono); white-space: nowrap; }
+  .sev-critique { background: rgba(239,68,68,0.15); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.3); }
+  .sev-majeur { background: rgba(245,158,11,0.15); color: #FCD34D; border: 1px solid rgba(245,158,11,0.3); }
+  .sev-mineur { background: rgba(16,185,129,0.15); color: var(--green2); border: 1px solid rgba(16,185,129,0.3); }
+
+  /* ========== MOTOR GRID ========== */
+  .motor-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+  .motor-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; cursor: pointer; transition: all 0.15s; -webkit-tap-highlight-color: transparent; }
+  .motor-card:hover { border-color: var(--border2); transform: translateY(-1px); }
+  .motor-card.fault { border-color: rgba(239,68,68,0.4); background: rgba(239,68,68,0.05); }
+  .motor-card.warn { border-color: rgba(245,158,11,0.4); background: rgba(245,158,11,0.05); }
+  .motor-id { font-family: var(--mono); font-size: 11px; color: var(--text3); margin-bottom: 6px; }
+  .motor-name { font-size: 13px; font-weight: 500; margin-bottom: 10px; }
+  .motor-metrics { display: flex; flex-direction: column; gap: 4px; }
+  .motor-metric { display: flex; justify-content: space-between; font-size: 11px; }
+  .motor-metric-label { color: var(--text2); }
+  .motor-metric-val { font-family: var(--mono); color: var(--text); }
+  .motor-status { display: flex; align-items: center; gap: 5px; margin-top: 8px; font-size: 11px; font-family: var(--mono); }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .status-ok { background: var(--green); }
+  .status-fault { background: var(--red); animation: pulse 1.5s infinite; }
+  .status-warn { background: var(--amber); }
+
+  /* ========== MISC ========== */
+  .progress-bar { background: var(--surface2); border-radius: 4px; height: 6px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 4px; transition: width 1s; }
+  .chart-wrap { position: relative; height: 200px; }
+  .chart-wrap-tall { position: relative; height: 240px; }
+
+  /* ========== TABLE ========== */
+  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .data-table { width: 100%; border-collapse: collapse; min-width: 500px; }
+  .data-table th { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; font-family: var(--mono); padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .data-table td { padding: 10px 12px; font-size: 13px; border-bottom: 1px solid rgba(59,130,246,0.06); vertical-align: middle; }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: rgba(59,130,246,0.03); }
+
+  .tag { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-family: var(--mono); padding: 2px 8px; border-radius: 4px; border: 1px solid; white-space: nowrap; }
+  .live-val { font-family: var(--mono); font-size: 22px; font-weight: 500; color: var(--accent2); }
+  .live-unit { font-family: var(--mono); font-size: 13px; color: var(--text2); margin-left: 4px; }
+
+  /* ========== TIMELINE ========== */
+  .timeline { display: flex; flex-direction: column; gap: 0; }
+  .tl-item { display: flex; gap: 14px; padding-bottom: 16px; position: relative; }
+  .tl-item:last-child { padding-bottom: 0; }
+  .tl-line { display: flex; flex-direction: column; align-items: center; }
+  .tl-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 3px; }
+  .tl-connector { flex: 1; width: 1px; background: var(--border); margin-top: 4px; }
+  .tl-item:last-child .tl-connector { display: none; }
+  .tl-body { flex: 1; }
+  .tl-time { font-size: 10px; color: var(--text3); font-family: var(--mono); margin-bottom: 2px; }
+  .tl-desc { font-size: 13px; }
+  .tl-sub { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+  .restricted { text-align: center; padding: 48px 20px; color: var(--text3); }
+  .restricted i { font-size: 36px; margin-bottom: 14px; display: block; }
+
+  .amdec-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+  .amdec-cell { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px; text-align: center; }
+  .amdec-val { font-family: var(--display); font-size: 32px; font-weight: 700; }
+  .amdec-label { font-size: 10px; color: var(--text2); font-family: var(--mono); margin-top: 4px; letter-spacing: 0.5px; }
+
+  .toast-msg { position: fixed; bottom: 24px; right: 20px; left: 20px; max-width: 380px; margin: 0 auto; background: var(--surface2); border-left: 4px solid var(--green); padding: 12px 16px; border-radius: 8px; font-size: 13px; z-index: 9999; box-shadow: 0 8px 24px rgba(0,0,0,0.5); animation: slideUp 0.3s ease; }
+  @keyframes slideUp { from { opacity:0; transform: translateY(12px); } to { opacity:1; transform: translateY(0); } }
+
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 3px; }
+
+  /* ========== BOTTOM NAV (mobile) ========== */
+  .bottom-nav {
+    display: none;
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    z-index: 300;
+    padding: 0 4px;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+  }
+  .bottom-nav-inner { display: flex; justify-content: space-around; align-items: center; }
+  .bn-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 10px 4px; color: var(--text3); font-size: 10px; cursor: pointer;
+    gap: 4px; transition: color 0.15s; position: relative;
+    -webkit-tap-highlight-color: transparent;
+    border: none; background: none; font-family: var(--sans);
+  }
+  .bn-item i { font-size: 18px; }
+  .bn-item.active { color: var(--accent2); }
+  .bn-item .bn-badge { position: absolute; top: 6px; right: calc(50% - 16px); background: var(--red); color: #fff; font-size: 9px; font-family: var(--mono); padding: 1px 5px; border-radius: 10px; }
+
+  /* ========== RESPONSIVE BREAKPOINTS ========== */
+
+  /* Tablet */
+  @media (max-width: 1024px) {
+    :root { --sidebar: 220px; }
+    .kpi-grid { grid-template-columns: repeat(2,1fr); }
+    .row-3-1 { grid-template-columns: 1fr; }
+    .row-3 { grid-template-columns: repeat(2,1fr); }
+    .content { padding: 20px; }
+  }
+
+  /* Mobile */
+  @media (max-width: 768px) {
+    :root { --sidebar: 260px; }
+
+    /* Sidebar hides off-screen on mobile */
+    .sidebar { transform: translateX(-100%); box-shadow: none; }
+    .sidebar.open { transform: translateX(0); box-shadow: 8px 0 32px rgba(0,0,0,0.5); }
+
+    /* Main takes full width */
+    .main { margin-left: 0; padding-bottom: 70px; }
+
+    /* Topbar adjustments */
+    .topbar { padding: 0 14px; }
+    .topbar-title { font-size: 15px; }
+    .topbar-subtitle { display: none; }
+    .menu-btn { display: flex; }
+    .topbar-actions .btn-text { display: none; }
+    .tb-btn { padding: 7px 10px; font-size: 12px; }
+
+    /* Content padding */
+    .content { padding: 16px; }
+
+    /* KPI grid 2-col */
+    .kpi-grid { grid-template-columns: repeat(2,1fr); gap: 10px; margin-bottom: 16px; }
+    .kpi-val { font-size: 22px; }
+
+    /* All rows collapse to 1 col */
+    .row-2, .row-3-1, .row-1-2, .row-3 { grid-template-columns: 1fr; }
+    .row { gap: 12px; margin-bottom: 14px; }
+
+    /* Motor grid 2-col on mobile */
+    .motor-grid { grid-template-columns: repeat(2,1fr); gap: 8px; }
+
+    /* AMDEC grid 2-col */
+    .amdec-grid { grid-template-columns: repeat(2,1fr); }
+
+    /* Team grid 1-col */
+    .team-grid { grid-template-columns: 1fr !important; }
+
+    /* Live metrics 2-col */
+    .live-metrics-grid { grid-template-columns: repeat(2,1fr) !important; }
+
+    /* Chart smaller */
+    .chart-wrap { height: 160px; }
+    .chart-wrap-tall { height: 200px; }
+
+    /* Show bottom nav, hide sidebar nav link labels */
+    .bottom-nav { display: block; }
+
+    /* Smaller card padding */
+    .card-body { padding: 14px; }
+    .card-header { padding: 12px 14px; }
+
+    /* Toast full-width */
+    .toast-msg { left: 16px; right: 16px; max-width: none; bottom: 80px; }
+
+    /* Profile selection card */
+    .profile-selection-card { padding: 24px 20px; border-radius: 20px; }
+    .profile-selection-card h1 { font-size: 22px; }
+  }
+
+  /* Small mobile */
+  @media (max-width: 375px) {
+    .kpi-grid { grid-template-columns: repeat(2,1fr); }
+    .motor-grid { grid-template-columns: 1fr; }
+    .amdec-grid { grid-template-columns: repeat(2,1fr); }
+    .kpi-val { font-size: 20px; }
+  }
+
+  /* Landscape mobile */
+  @media (max-width: 768px) and (orientation: landscape) {
+    .kpi-grid { grid-template-columns: repeat(4,1fr); }
+    .content { padding: 12px 16px; }
+  }
+
+/* ===== iPHONE & SAFARI FIXES ===== */
+html, body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden !important;
+  -webkit-text-size-adjust: 100%;
+  touch-action: manipulation;
+}
+
+body {
+  min-height: 100dvh;
+  overscroll-behavior-y: none;
+}
+
+.main,
+.content,
+.card,
+.kpi-card,
+.motor-card,
+.row,
+.table-scroll {
+  min-width: 0;
+  max-width: 100%;
+}
+
+canvas {
+  max-width: 100% !important;
+  height: auto !important;
+}
+
+input,
+button,
+select,
+textarea {
+  font-size: 16px;
+}
+
+button {
+  touch-action: manipulation;
+}
+
+.table-scroll {
+  -webkit-overflow-scrolling: touch;
+}
+
+.sidebar,
+.topbar,
+.bottom-nav {
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+@supports (-webkit-touch-callout: none) {
+  body {
+    min-height: -webkit-fill-available;
+  }
+
+  .main {
+    min-height: -webkit-fill-available;
+  }
+}
+
+@media (max-width: 768px) {
+  .kpi-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .motor-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .amdec-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .live-metrics-grid {
+    grid-template-columns: 1fr 1fr !important;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+  }
+
+  .content {
+    padding-bottom: 100px !important;
+  }
+
+  .card-body,
+  .card-header {
+    overflow-x: hidden;
+  }
+}
+
+</style>
+</head>
+<body>
+
+<!-- Sidebar Overlay (mobile) -->
+<div id="sidebarOverlay" class="sidebar-overlay" onclick="closeSidebar()"></div>
+
+<!-- Profile Selection Overlay -->
+<div id="profileSelectionScreen" class="profile-selection-screen">
+  <div class="profile-selection-card">
+    <div class="logo-icon" style="margin: 0 auto 20px auto; width: 56px; height: 56px; font-size: 22px; border-radius: 14px;">WG</div>
+    <h1>W-GUARD-G1</h1>
+    <p>Sélectionnez votre profil pour accéder au tableau de bord</p>
+    <div class="profile-buttons" id="profileButtonsContainer"></div>
+  </div>
+</div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">WG</div>
+    <div><div class="logo-text">W-GUARD-G1</div><div class="logo-sub">DIAGNOSTIC SYSTEM v2.4.1</div></div>
+  </div>
+  <div class="profile-section">
+    <div class="profile-label">Profil actif</div>
+    <div class="profile-info" id="profileInfo">
+      <div class="profile-avatar" id="profileAvatar" style="background:rgba(129,140,248,0.15);color:#818CF8;">DG</div>
+      <div><div class="profile-name" id="profileName">Walid chaoui</div><div class="profile-role" id="profileRole">Directeur Général</div></div>
+      <div class="profile-badge" id="profileBadge" style="color:#818CF8;border-color:rgba(129,140,248,0.4)">ADMIN</div>
+    </div>
+    <button id="changeProfileBtn" class="tb-btn" style="margin-top: 12px; width: 100%; justify-content: center; font-size: 11px;"><i class="fas fa-exchange-alt"></i> Changer de profil</button>
+  </div>
+  <nav class="nav-section" id="navSection">
+    <div class="nav-group-label">Supervision</div>
+    <a class="nav-item active" data-page="dashboard"><i class="fas fa-chart-line"></i> Dashboard</a>
+    <a class="nav-item" data-page="alertes"><i class="fas fa-bell"></i> Alertes <span class="nav-badge">3</span></a>
+    <a class="nav-item" data-page="moteurs"><i class="fas fa-cog"></i> Moteurs</a>
+    <div class="nav-group-label" id="navGroup2">Maintenance</div>
+    <a class="nav-item" data-page="amdec"><i class="fas fa-shield-alt"></i> AMDEC</a>
+    <a class="nav-item" data-page="rapports"><i class="fas fa-file-alt"></i> Rapports</a>
+    <a class="nav-item" data-page="kpi"><i class="fas fa-chart-bar"></i> KPIs</a>
+    <div class="nav-group-label" id="navGroup3">Administration</div>
+    <a class="nav-item" data-page="equipe"><i class="fas fa-users"></i> Équipe</a>
+    <a class="nav-item" data-page="config"><i class="fas fa-sliders-h"></i> Configuration</a>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="device-status">
+      <div class="device-status-label">ÉTAT BOÎTIER</div>
+      <div class="device-status-val"><span class="pulse"></span> EN LIGNE — ESP32-S3</div>
+    </div>
+  </div>
+</aside>
+
+<main class="main" id="mainApp">
+  <header class="topbar">
+    <button class="menu-btn" id="menuBtn" aria-label="Menu"><i class="fas fa-bars"></i></button>
+    <div class="topbar-left">
+      <div class="topbar-title" id="pageTitle">Tableau de Bord</div>
+      <div class="topbar-subtitle" id="pageSubtitle">LUNDI 11 MAI 2026 — 09:42 • Usine Fès-Nord</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="tb-btn" id="refreshBtn" title="Actualiser"><i class="fas fa-sync-alt"></i><span class="btn-text"> Actualiser</span></button>
+      <button class="tb-btn" id="pdfBtn" title="Export PDF"><i class="fas fa-file-pdf"></i><span class="btn-text"> PDF</span></button>
+    </div>
+  </header>
+  <div class="content" id="pageContent"></div>
+</main>
+
+<!-- Bottom Navigation (mobile) -->
+<nav class="bottom-nav" id="bottomNav">
+  <div class="bottom-nav-inner">
+    <button class="bn-item active" data-page="dashboard"><i class="fas fa-chart-line"></i><span>Dashboard</span></button>
+    <button class="bn-item" data-page="alertes"><i class="fas fa-bell"></i><span>Alertes</span><span class="bn-badge">3</span></button>
+    <button class="bn-item" data-page="moteurs"><i class="fas fa-cog"></i><span>Moteurs</span></button>
+    <button class="bn-item" data-page="kpi"><i class="fas fa-chart-bar"></i><span>KPIs</span></button>
+    <button class="bn-item" id="moreBtn"><i class="fas fa-ellipsis-h"></i><span>Plus</span></button>
+  </div>
+</nav>
+
+<script>
+// ===== PROFILS & DONNÉES =====
+const profilesData = {
+  dg: { name:'Walid chaoui', role:'Directeur Général', initials:'AB', color:'#818CF8', bg:'rgba(129,140,248,0.15)', badge:'ADMIN', access:['dashboard','alertes','moteurs','amdec','rapports','kpi','equipe','config'] },
+  chef: { name:'Chraibi mohamed', role:"Chef d'Équipe", initials:'RB', color:'#34D399', bg:'rgba(52,211,153,0.15)', badge:'CHEF', access:['dashboard','alertes','moteurs','amdec','rapports'] },
+  electricien: { name:'Hajar ettakafi', role:'Électricien', initials:'KA', color:'#FBBF24', bg:'rgba(251,191,36,0.15)', badge:'ÉLEC', access:['dashboard','alertes','moteurs'] },
+  methodes: { name:'Aram Chakoud', role:'Ingénieure Méthodes', initials:'ST', color:'#F472B6', bg:'rgba(244,114,182,0.15)', badge:'METH', access:['dashboard','rapports','kpi','amdec'] },
+  stagaire: { name:'Youssef mohamed', role:'Stagiaire', initials:'OF', color:'#A78BFA', bg:'rgba(167,139,250,0.15)', badge:'STAG', access:['dashboard','moteurs'] },
+};
+
+let currentProfile = null;
+let currentPage = 'dashboard';
+let activeCharts = {};
+
+// ===== MOBILE SIDEBAR =====
+function openSidebar() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('sidebarOverlay').classList.add('visible');
+  document.body.style.overflow = 'hidden';
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('visible');
+  document.body.style.overflow = '';
+}
+
+
+document.getElementById('menuBtn').addEventListener('click', openSidebar);
+
+// ===== SAFARI / iPHONE PDF FIX =====
+document.addEventListener('DOMContentLoaded', () => {
+  const pdfBtn = document.getElementById('pdfBtn');
+
+  if (pdfBtn) {
+    pdfBtn.addEventListener('click', async () => {
+      try {
+        const isiPhone = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+        if (isiPhone) {
+          window.print();
+          return;
+        }
+
+        const element = document.getElementById('pageContent');
+
+        const opt = {
+          margin: 0.5,
+          filename: 'W-GUARD-G1-report.pdf',
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: {
+            scale: 2,
+            useCORS: true
+          },
+          jsPDF: {
+            unit: 'in',
+            format: 'a4',
+            orientation: 'portrait'
+          }
+        };
+
+        await html2pdf().set(opt).from(element).save();
+      } catch (e) {
+        console.error(e);
+        showToast('Erreur export PDF', true);
+      }
+    });
+  }
+});
+
+
+// Close sidebar on nav click (mobile)
+document.querySelectorAll('.nav-item[data-page]').forEach(btn => {
+  btn.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (window.innerWidth <= 768) closeSidebar();
+    if (currentProfile) showPage(btn.dataset.page);
+  });
+});
+
+// Bottom nav
+document.querySelectorAll('.bn-item[data-page]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (currentProfile) showPage(btn.dataset.page);
+  });
+});
+
+// "More" button on bottom nav — opens sidebar
+document.getElementById('moreBtn').addEventListener('click', openSidebar);
+
+// ===== TOAST =====
+function showToast(msg, isError=false) {
+  const existing = document.querySelector('.toast-msg');
+  if (existing) existing.remove();
+  const toast = document.createElement('div');
+  toast.className = 'toast-msg';
+  toast.style.borderLeftColor = isError ? 'var(--red)' : 'var(--green)';
+  toast.innerHTML = msg;
+  document.body.appendChild(toast);
+  setTimeout(() => { toast.style.opacity='0'; toast.style.transition='opacity 0.3s'; setTimeout(() => toast.remove(), 300); }, 2500);
+}
+
+// ===== PROFILE SELECTION =====
+function buildProfileButtons() {
+  const container = document.getElementById('profileButtonsContainer');
+  const profilesList = [
+    { id:'dg', name:'Walid chaoui', role:'Directeur Général', initials:'AB', color:'#818CF8' },
+    { id:'chef', name:'Chraibi mohamed', role:"Chef d'Équipe", initials:'RB', color:'#34D399' },
+    { id:'electricien', name:'Hajar ettakafi', role:'Électricien', initials:'KA', color:'#FBBF24' },
+    { id:'methodes', name:'Akram Chakoud', role:'Ingénieure Méthodes', initials:'ST', color:'#F472B6' },
+    { id:'stagaire', name:'Youssef mohamed', role:'Stagiaire', initials:'OF', color:'#A78BFA' }
+  ];
+  container.innerHTML = profilesList.map(p => `
+    <div class="profile-btn" onclick="selectProfile('${p.id}')">
+      <div class="profile-btn-avatar" style="background:${p.color}20; color:${p.color};">${p.initials}</div>
+      <div class="profile-btn-info">
+        <div class="profile-btn-name">${p.name}</div>
+        <div class="profile-btn-role">${p.role}</div>
+      </div>
+      <div class="profile-btn-badge" style="background:${p.color}20; color:${p.color};">${p.id.toUpperCase()}</div>
+    </div>
+  `).join('');
+}
+
+function selectProfile(profileId) {
+  currentProfile = profileId;
+  const prof = profilesData[profileId];
+  document.getElementById('profileSelectionScreen').classList.add('hidden');
+  document.getElementById('sidebar').style.display = 'flex';
+  document.getElementById('mainApp').style.display = 'flex';
+  document.getElementById('bottomNav').style.display = 'block';
+
+  document.getElementById('profileAvatar').textContent = prof.initials;
+  document.getElementById('profileAvatar').style.background = prof.bg;
+  document.getElementById('profileAvatar').style.color = prof.color;
+  document.getElementById('profileName').textContent = prof.name;
+  document.getElementById('profileRole').textContent = prof.role;
+  document.getElementById('profileBadge').textContent = prof.badge;
+  document.getElementById('profileBadge').style.color = prof.color;
+  document.getElementById('profileBadge').style.borderColor = prof.bg.replace('0.15','0.4');
+
+  updateNavAccess();
+  showPage('dashboard');
+  showToast(`👋 Bienvenue ${prof.name} (${prof.role})`);
+}
+
+function updateNavAccess() {
+  const access = profilesData[currentProfile].access;
+  document.querySelectorAll('.nav-item[data-page]').forEach(el => {
+    el.style.display = access.includes(el.dataset.page) ? 'flex' : 'none';
+  });
+  document.querySelectorAll('.bn-item[data-page]').forEach(el => {
+    el.style.display = access.includes(el.dataset.page) ? 'flex' : 'none';
+  });
+  const group3 = document.getElementById('navGroup3');
+  if (group3) group3.style.display = (access.includes('equipe') || access.includes('config')) ? 'block' : 'none';
+}
+
+function showPage(page) {
+  if (!currentProfile) return;
+  const access = profilesData[currentProfile].access;
+  if (!access.includes(page)) {
+    document.getElementById('pageContent').innerHTML = `<div class="restricted"><i class="fas fa-lock"></i><p>Accès restreint pour votre profil (${profilesData[currentProfile].role}).</p></div>`;
+    return;
+  }
+  currentPage = page;
+  document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+  document.querySelectorAll('.bn-item').forEach(i => i.classList.remove('active'));
+  const activeNav = document.querySelector(`.nav-item[data-page="${page}"]`);
+  if (activeNav) activeNav.classList.add('active');
+  const activeBn = document.querySelector(`.bn-item[data-page="${page}"]`);
+  if (activeBn) activeBn.classList.add('active');
+
+  const titles = {
+    dashboard:'Tableau de Bord', alertes:'Alertes & Notifications', moteurs:'Supervision Moteurs',
+    amdec:'Analyse AMDEC', rapports:'Rapports & Historique', kpi:'Indicateurs KPIs',
+    equipe:'Gestion Équipe', config:'Configuration Système'
+  };
+  document.getElementById('pageTitle').textContent = titles[page] || page;
+  renderPage(page);
+  // Scroll to top on page change
+  document.getElementById('pageContent').scrollTop = 0;
+  window.scrollTo(0, 0);
+}
+
+function renderPage(page) {
+  const c = document.getElementById('pageContent');
+  if (page === 'dashboard') c.innerHTML = dashboardHTML();
+  else if (page === 'alertes') c.innerHTML = alertesHTML();
+  else if (page === 'moteurs') c.innerHTML = moteursHTML();
+  else if (page === 'amdec') c.innerHTML = amdecHTML();
+  else if (page === 'rapports') c.innerHTML = rapportsHTML();
+  else if (page === 'kpi') c.innerHTML = kpiPageHTML();
+  else if (page === 'equipe') c.innerHTML = equipeHTML();
+  else if (page === 'config') c.innerHTML = configHTML();
+  setTimeout(() => initCharts(page), 80);
+  attachReportButtons();
+}
+
+function attachReportButtons() {
+  document.querySelectorAll('.download-report-btn').forEach(btn => btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    
+const reportId = btn.getAttribute('data-id');
+const blob = new Blob(
+  [`Rapport ${reportId}\n\nExport généré depuis W-GUARD-G1.`],
+  { type: 'text/plain' }
+);
+const link = document.createElement('a');
+link.href = URL.createObjectURL(blob);
+link.download = `${reportId}.txt`;
+document.body.appendChild(link);
+link.click();
+link.remove();
+showToast(`📄 Rapport ${reportId} téléchargé`, false);
+
+  }));
+  const newReportBtn = document.getElementById('newReportBtn');
+  if (newReportBtn) newReportBtn.addEventListener('click', () => {
+    const newId = 'RPT-' + new Date().toISOString().slice(0,19).replace(/[-:T]/g,'');
+    showToast(`✅ Nouveau rapport créé : ${newId}`, false);
+  });
+}
+
+// ===== PAGE HTML =====
+function dashboardHTML() {
+  const isAdmin = ['dg','chef'].includes(currentProfile);
+  return `
+  <div class="kpi-grid">
+    <div class="kpi-card blue"><i class="fas fa-microchip kpi-icon"></i><div class="kpi-label">MOTEURS ACTIFS</div><div class="kpi-val" style="color:var(--accent2)">12<span style="font-size:14px;color:var(--text2)">/15</span></div><div class="kpi-sub"><span class="kpi-trend up">↑ +1 vs hier</span></div></div>
+    <div class="kpi-card red"><i class="fas fa-exclamation-triangle kpi-icon"></i><div class="kpi-label">ALERTES ACTIVES</div><div class="kpi-val" style="color:var(--red)">3</div><div class="kpi-sub"><span class="kpi-trend dn">↑ 2 critiques</span></div></div>
+    <div class="kpi-card green"><i class="fas fa-clock kpi-icon"></i><div class="kpi-label">MTTR MOYEN</div><div class="kpi-val" style="color:var(--green)">8<span style="font-size:14px;color:var(--text2)">min</span></div><div class="kpi-sub"><span class="kpi-trend up">↓ −82% vs avant</span></div></div>
+    <div class="kpi-card amber"><i class="fas fa-tachometer-alt kpi-icon"></i><div class="kpi-label">TRS GLOBAL</div><div class="kpi-val" style="color:var(--amber)">87<span style="font-size:14px;color:var(--text2)">%</span></div><div class="kpi-sub"><span class="kpi-trend up">↑ +3.2% ce mois</span></div></div>
+  </div>
+  <div class="row row-3-1">
+    <div class="card"><div class="card-header"><div class="card-title"><span class="card-dot" style="background:var(--accent)"></span> Mesures Temps Réel — M-01 (Pompe principale)</div><span class="tag" style="color:var(--green);border-color:rgba(16,185,129,0.3);background:rgba(16,185,129,0.07)"><span class="pulse" style="background:var(--green)"></span> LIVE</span></div><div class="card-body"><div class="live-metrics-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px;"><div><div style="font-size:10px;color:var(--text3);font-family:var(--mono);margin-bottom:6px;">COURANT L1</div><div class="live-val">14.2<span class="live-unit">A</span></div></div><div><div style="font-size:10px;color:var(--text3);font-family:var(--mono);margin-bottom:6px;">TENSION L2</div><div class="live-val">228<span class="live-unit">V</span></div></div><div><div style="font-size:10px;color:var(--text3);font-family:var(--mono);margin-bottom:6px;">TEMPÉRATURE</div><div class="live-val">62<span class="live-unit">°C</span></div></div><div><div style="font-size:10px;color:var(--text3);font-family:var(--mono);margin-bottom:6px;">VIBRATION</div><div class="live-val">2.1<span class="live-unit">mm/s</span></div></div></div><div class="chart-wrap"><canvas id="realtimeChart"></canvas></div></div></div>
+    <div class="card"><div class="card-header"><div class="card-title"><span class="card-dot" style="background:var(--red)"></span> Alertes récentes</div></div><div class="card-body" style="padding:12px;"><div class="alert-list"><div class="alert-item" onclick="showPage('alertes')"><div class="alert-icon" style="background:rgba(239,68,68,0.15);color:var(--red)"><i class="fas fa-bolt"></i></div><div class="alert-content"><div class="alert-title">Déséquilibre phase L2</div><div class="alert-desc">M-03 • Criticité C=72</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;"><span class="alert-sev sev-critique">CRITIQUE</span><span class="alert-time">09:31</span></div></div><div class="alert-item" onclick="showPage('alertes')"><div class="alert-icon" style="background:rgba(245,158,11,0.15);color:var(--amber)"><i class="fas fa-thermometer-half"></i></div><div class="alert-content"><div class="alert-title">Surchauffe roulement</div><div class="alert-desc">M-07 • Temp > 85°C</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;"><span class="alert-sev sev-majeur">MAJEUR</span><span class="alert-time">08:57</span></div></div><div class="alert-item" onclick="showPage('alertes')"><div class="alert-icon" style="background:rgba(16,185,129,0.15);color:var(--green)"><i class="fas fa-check-circle"></i></div><div class="alert-content"><div class="alert-title">Vibration normalisée</div><div class="alert-desc">M-02 • Résolu</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;"><span class="alert-sev sev-mineur">RÉSOLU</span><span class="alert-time">07:15</span></div></div></div></div></div>
+  </div>
+  ${isAdmin ? `<div class="row row-2"><div class="card"><div class="card-header"><div class="card-title"><span class="card-dot" style="background:var(--purple)"></span> Pareto Défauts — 30 jours</div></div><div class="card-body"><div class="chart-wrap"><canvas id="paretoChart"></canvas></div></div></div><div class="card"><div class="card-header"><div class="card-title"><span class="card-dot" style="background:var(--teal)"></span> Économies réalisées</div></div><div class="card-body"><div style="margin-bottom:16px;"><div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px;"><span style="color:var(--text2)">Pertes évitées ce mois</span><span style="font-family:var(--mono);color:var(--green)">127 400 MAD</span></div><div class="progress-bar"><div class="progress-fill" style="width:78%;background:var(--green)"></div></div></div><div style="margin-bottom:16px;"><div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px;"><span style="color:var(--text2)">Réduction MTTR</span><span style="font-family:var(--mono);color:var(--accent2)">−82%</span></div><div class="progress-bar"><div class="progress-fill" style="width:82%;background:var(--accent)"></div></div></div><div style="margin-bottom:20px;"><div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px;"><span style="color:var(--text2)">Taux faux positifs</span><span style="font-family:var(--mono);color:var(--amber)">2%</span></div><div class="progress-bar"><div class="progress-fill" style="width:2%;background:var(--amber)"></div></div></div><div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px;"><div style="font-size:10px;color:var(--text3);font-family:var(--mono);margin-bottom:8px;">ROI CALCULÉ</div><div style="font-family:var(--display);font-size:32px;font-weight:700;color:var(--green)">324%</div><div style="font-size:12px;color:var(--text2);margin-top:4px;">Retour sur investissement — 8 mois</div></div></div></div></div>` : ''}
+  <div class="card"><div class="card-header"><div class="card-title"><span class="card-dot" style="background:var(--amber)"></span> État des Moteurs — Vue Rapide</div><span style="font-size:12px;color:var(--text2)">Cliquer pour détail</span></div><div class="card-body"><div class="motor-grid">${motorCards()}</div></div></div>`;
+}
+
+function motorCards() {
+  const motors = [
+    {id:'M-01',name:'Pompe principale',courant:'14.2A',temp:'62°C',vib:'2.1 mm/s',status:'ok'},
+    {id:'M-02',name:'Convoyeur ligne A',courant:'8.7A',temp:'48°C',vib:'1.4 mm/s',status:'ok'},
+    {id:'M-03',name:'Compresseur 1',courant:'22.1A',temp:'74°C',vib:'4.7 mm/s',status:'fault'},
+    {id:'M-04',name:'Ventilateur chaudière',courant:'5.3A',temp:'51°C',vib:'1.9 mm/s',status:'ok'},
+    {id:'M-05',name:'Broyeur matière',courant:'31.4A',temp:'69°C',vib:'3.2 mm/s',status:'ok'},
+    {id:'M-06',name:'Pompe refroidissement',courant:'9.8A',temp:'44°C',vib:'1.1 mm/s',status:'ok'},
+    {id:'M-07',name:'Moteur convoyeur B',courant:'18.6A',temp:'88°C',vib:'5.4 mm/s',status:'fault'},
+    {id:'M-08',name:'Sécheur industriel',courant:'12.2A',temp:'72°C',vib:'2.8 mm/s',status:'warn'},
+    {id:'M-09',name:'Mélangeur cuve 3',courant:'7.4A',temp:'53°C',vib:'1.6 mm/s',status:'ok'},
+  ];
+  return motors.map(m => `<div class="motor-card ${m.status}" onclick="showPage('moteurs')"><div class="motor-id">${m.id}</div><div class="motor-name">${m.name}</div><div class="motor-metrics"><div class="motor-metric"><span class="motor-metric-label">Courant</span><span class="motor-metric-val">${m.courant}</span></div><div class="motor-metric"><span class="motor-metric-label">Temp.</span><span class="motor-metric-val" style="color:${m.temp.includes('88') ? 'var(--red)' : m.temp.includes('7') ? 'var(--amber)' : 'inherit'}">${m.temp}</span></div><div class="motor-metric"><span class="motor-metric-label">Vibration</span><span class="motor-metric-val">${m.vib}</span></div></div><div class="motor-status"><span class="status-dot status-${m.status}"></span><span style="color:${m.status==='fault'?'var(--red)':m.status==='warn'?'var(--amber)':'var(--green)'};font-family:var(--mono);font-size:11px">${m.status==='fault'?'DÉFAUT':m.status==='warn'?'ATTENTION':'NOMINAL'}</span></div></div>`).join('');
+}
+
+function alertesHTML() {
+  return `<div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);"><div class="kpi-card red"><div class="kpi-label">CRITIQUES</div><div class="kpi-val" style="color:var(--red)">2</div></div><div class="kpi-card amber"><div class="kpi-label">MAJEURES</div><div class="kpi-val" style="color:var(--amber)">1</div></div><div class="kpi-card green"><div class="kpi-label">RÉSOLUES AUJOURD'HUI</div><div class="kpi-val" style="color:var(--green)">4</div></div></div>
+  <div class="card"><div class="card-header"><div class="card-title"><span class="card-dot" style="background:var(--red)"></span> Alertes Actives</div></div><div class="card-body" style="padding:0;"><div class="table-scroll"><table class="data-table"><thead><tr><th>ID</th><th>Moteur</th><th>Défaut</th><th>Cause racine</th><th>Criticité</th><th>Action</th><th>Statut</th></tr></thead><tbody>
+  <tr><td><span style="font-family:var(--mono);color:var(--text2)">ALT-047</span></td><td><b>M-03</b></td><td>Déséquilibre phase L2</td><td style="font-family:var(--mono);font-size:11px">Borne desserrée L2</td><td><span class="tag sev-critique">C=72</span></td><td style="font-size:12px;color:var(--accent2)">Resserrer borne L2</td><td><span class="tag sev-critique">ACTIF</span></td></tr>
+  <tr><td><span style="font-family:var(--mono);color:var(--text2)">ALT-048</span></td><td><b>M-07</b></td><td>Surchauffe roulement</td><td style="font-family:var(--mono);font-size:11px">Lubrification insuffisante</td><td><span class="tag sev-majeur">C=56</span></td><td style="font-size:12px;color:var(--accent2)">Lubrifier roulement AR</td><td><span class="tag sev-majeur">ACTIF</span></td></tr>
+  <tr><td><span style="font-family:var(--mono);color:var(--text2)">ALT-046</span></td><td><b>M-02</b></td><td>Vibration anormale</td><td style="font-family:var(--mono);font-size:11px">Balourd rotor</td><td><span class="tag sev-mineur">C=24</span></td><td style="font-size:12px;color:var(--green)">Rééquilibrage effectué</td><td><span class="tag sev-mineur">RÉSOLU</span></td></tr>
+  </tbody></table></div></div></div>
+  <div class="card" style="margin-top:16px;"><div class="card-header"><div class="card-title"><span class="card-dot" style="background:var(--teal)"></span> Journal des événements</div></div><div class="card-body"><div class="timeline">${[
+    {t:'09:31', title:'Alerte critique déclenchée', sub:'M-03 — Déséquilibre phase L2 détecté', color:'var(--red)'},
+    {t:'09:28', title:'Notification SMS envoyée', sub:'Hajar ettakafi (Électricien) — +212 6XX XXX XXX', color:'var(--accent)'},
+    {t:'08:57', title:'Alerte majeure déclenchée', sub:'M-07 — Température roulement 88°C > seuil 85°C', color:'var(--amber)'},
+    {t:'08:30', title:'Rapport automatique généré', sub:'Rapport quotidien AMDEC — PDF exporté', color:'var(--purple)'},
+    {t:'07:15', title:'Alerte résolue', sub:'M-02 — Vibration normalisée après intervention', color:'var(--green)'},
+  ].map(e => `<div class="tl-item"><div class="tl-line"><div class="tl-dot" style="background:${e.color}"></div><div class="tl-connector"></div></div><div class="tl-body"><div class="tl-time">${e.t}</div><div class="tl-desc">${e.title}</div><div class="tl-sub">${e.sub}</div></div></div>`).join('')}</div></div></div>`;
+}
+
+function moteursHTML() {
+  return `<div class="card"><div class="card-header"><div class="card-title"><span class="card-dot" style="background:var(--accent)"></span> Parc Moteurs — Supervision complète</div><div style="display:flex;gap:8px;"><button class="tb-btn" style="font-size:12px;padding:5px 10px;"><i class="fas fa-filter"></i><span class="btn-text"> Filtrer</span></button></div></div><div class="card-body" style="padding:0;"><div class="table-scroll"><table class="data-table"><thead><tr><th>ID</th><th>Nom</th><th>Courant</th><th>Tension</th><th>Temp.</th><th>Vibration</th><th>Puiss.</th><th>État</th><th>MTBF</th></tr></thead><tbody>${[
+    ['M-01','Pompe principale','14.2 A','228 V','62°C','2.1 mm/s','9.7 kW','ok','342h'],
+    ['M-02','Convoyeur ligne A','8.7 A','231 V','48°C','1.4 mm/s','5.8 kW','ok','487h'],
+    ['M-03','Compresseur 1','22.1 A','219 V','74°C','4.7 mm/s','14.2 kW','fault','89h'],
+    ['M-04','Ventilateur chaudière','5.3 A','230 V','51°C','1.9 mm/s','3.5 kW','ok','621h'],
+    ['M-05','Broyeur matière','31.4 A','226 V','69°C','3.2 mm/s','20.8 kW','ok','278h'],
+    ['M-06','Pompe refroidissement','9.8 A','232 V','44°C','1.1 mm/s','6.4 kW','ok','509h'],
+    ['M-07','Moteur convoyeur B','18.6 A','224 V','88°C','5.4 mm/s','12.1 kW','fault','47h'],
+    ['M-08','Sécheur industriel','12.2 A','229 V','72°C','2.8 mm/s','8.1 kW','warn','193h'],
+    ['M-09','Mélangeur cuve 3','7.4 A','231 V','53°C','1.6 mm/s','4.9 kW','ok','412h'],
+  ].map(m => `<tr><td><span style="font-family:var(--mono);font-size:12px;color:var(--text2)">${m[0]}</span></td><td><b>${m[1]}</b></td><td style="font-family:var(--mono)">${m[2]}</td><td style="font-family:var(--mono)">${m[3]}</td><td style="font-family:var(--mono);color:${m[4].includes('88') ? 'var(--red)' : m[4].includes('7') ? 'var(--amber)' : 'inherit'}">${m[4]}</td><td style="font-family:var(--mono);color:${parseFloat(m[5])>4 ? 'var(--red)':parseFloat(m[5])>3?'var(--amber)':'inherit'}">${m[5]}</td><td style="font-family:var(--mono)">${m[6]}</td><td><span class="tag ${m[7]==='fault'?'sev-critique':m[7]==='warn'?'sev-majeur':'sev-mineur'}">${m[7]==='fault'?'DÉFAUT':m[7]==='warn'?'ATTENTION':'OK'}</span></td><td style="font-family:var(--mono);font-size:12px;color:var(--text2)">${m[8]}</td></tr>`).join('')}</tbody></table></div></div></div>`;
+}
+
+function amdecHTML() {
+  if (!profilesData[currentProfile].access.includes('amdec')) return `<div class="restricted"><i class="fas fa-lock"></i><p>Accès restreint</p></div>`;
+  return `<div class="row row-2">
+  <div class="card"><div class="card-header"><div class="card-title"><span class="card-dot" style="background:var(--purple)"></span> Calcul AMDEC Temps Réel</div></div><div class="card-body"><div style="margin-bottom:16px;font-size:13px;color:var(--text2)">Criticité C = Fréquence × Gravité × Détection</div><div class="amdec-grid"><div class="amdec-cell"><div class="amdec-val" style="color:var(--red)">72</div><div class="amdec-label">M-03 CRITIQUE</div></div><div class="amdec-cell"><div class="amdec-val" style="color:var(--amber)">56</div><div class="amdec-label">M-07 MAJEUR</div></div><div class="amdec-cell"><div class="amdec-val" style="color:var(--amber)">38</div><div class="amdec-label">M-08 MODÉRÉ</div></div><div class="amdec-cell"><div class="amdec-val" style="color:var(--green)">18</div><div class="amdec-label">M-01 FAIBLE</div></div><div class="amdec-cell"><div class="amdec-val" style="color:var(--green)">12</div><div class="amdec-label">M-05 FAIBLE</div></div><div class="amdec-cell"><div class="amdec-val" style="color:var(--green)">8</div><div class="amdec-label">M-09 MINIMAL</div></div></div></div></div>
+  <div class="card"><div class="card-header"><div class="card-title"><span class="card-dot" style="background:var(--teal)"></span> Cause Racine Ishikawa</div></div><div class="card-body"><div class="table-scroll"><table class="data-table"><thead><tr><th>Cause</th><th>Type</th><th>Corrélation</th></tr></thead><tbody>
+  <tr><td>Borne L2 desserrée</td><td><span class="tag sev-critique">Électrique</span></td><td style="font-family:var(--mono);color:var(--red)">98%</td></tr>
+  <tr><td>Lubrification insuffisante</td><td><span class="tag sev-majeur">Mécanique</span></td><td style="font-family:var(--mono);color:var(--amber)">87%</td></tr>
+  <tr><td>Surcharge thermique</td><td><span class="tag sev-majeur">Thermique</span></td><td style="font-family:var(--mono);color:var(--amber)">74%</td></tr>
+  <tr><td>Balourd rotor</td><td><span class="tag sev-mineur">Vibration</span></td><td style="font-family:var(--mono);color:var(--green)">61%</td></tr>
+  </tbody></table></div></div></div></div>
+  <div class="card"><div class="card-header"><div class="card-title"><span class="card-dot" style="background:var(--amber)"></span> Conformité NF EN 13306 — 6 Types de Maintenance</div></div><div class="card-body"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">${[
+    {label:'Corrective immédiate',icon:'fa-wrench',color:'var(--red)',pct:12},
+    {label:'Corrective différée',icon:'fa-clock',color:'var(--amber)',pct:8},
+    {label:'Préventive systématique',icon:'fa-calendar-alt',color:'var(--accent)',pct:34},
+    {label:'Préventive conditionnelle',icon:'fa-eye',color:'var(--purple)',pct:28},
+    {label:'Prévisionnelle (CBM)',icon:'fa-chart-line',color:'var(--teal)',pct:14},
+    {label:'Améliorative',icon:'fa-arrow-up',color:'var(--green)',pct:4},
+  ].map(t => `<div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px;"><div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;"><i class="fas ${t.icon}" style="color:${t.color};font-size:16px;"></i><div style="font-size:12px;font-weight:500;">${t.label}</div></div><div style="font-family:var(--display);font-size:24px;font-weight:700;color:${t.color}">${t.pct}%</div><div class="progress-bar" style="margin-top:8px;"><div class="progress-fill" style="width:${t.pct}%;background:${t.color}"></div></div></div>`).join('')}</div></div></div>`;
+}
+
+function rapportsHTML() {
+  return `<div class="card"><div class="card-header"><div class="card-title"><span class="card-dot" style="background:var(--accent)"></span> Rapports Générés</div><button class="tb-btn primary" id="newReportBtn" style="font-size:12px;padding:5px 12px;"><i class="fas fa-plus"></i><span class="btn-text"> Nouveau rapport</span></button></div><div class="card-body" style="padding:0;"><div class="table-scroll"><table class="data-table"><thead><tr><th>Date</th><th>Type</th><th>Moteur</th><th>Défauts</th><th>Conforme NF EN 13306</th><th>Format</th><th>Action</th></tr></thead><tbody>${[
+    ['11/05/2026','Rapport quotidien','Tous','3 actifs','✓ Oui','PDF'],
+    ['10/05/2026','Rapport AMDEC','M-03','1 critique','✓ Oui','PDF'],
+    ['09/05/2026','Rapport mensuel','Tous','12 total','✓ Oui','PDF + XLSX'],
+    ['08/05/2026','Rapport intervention','M-02','1 résolu','✓ Oui','PDF'],
+    ['07/05/2026','Rapport KPI TRS','Tous','—','✓ Oui','PDF'],
+  ].map(r => `<tr><td style="font-family:var(--mono);font-size:12px">${r[0]}</td><td>${r[1]}</td><td><span style="font-family:var(--mono);color:var(--accent2)">${r[2]}</span></td><td>${r[3]}</td><td style="color:var(--green)">${r[4]}</td><td><span class="tag" style="color:var(--accent2);border-color:rgba(59,130,246,0.3)">${r[5]}</span></td><td><button class="tb-btn download-report-btn" data-id="${r[0].replace(/\//g,'')}" style="font-size:11px;padding:3px 10px;"><i class="fas fa-download"></i></button></td></tr>`).join('')}</tbody></table></div></div></div>`;
+}
+
+function kpiPageHTML() {
+  return `<div class="kpi-grid"><div class="kpi-card green"><div class="kpi-label">MTTR MOYEN</div><div class="kpi-val" style="color:var(--green)">8 min</div><div class="kpi-sub"><span class="kpi-trend up">Objectif: 10 min</span></div></div><div class="kpi-card blue"><div class="kpi-label">MTBF MOYEN</div><div class="kpi-val" style="color:var(--accent2)">342 h</div><div class="kpi-sub"><span class="kpi-trend up">↑ +18h vs M-1</span></div></div><div class="kpi-card amber"><div class="kpi-label">TRS / OEE</div><div class="kpi-val" style="color:var(--amber)">87%</div><div class="kpi-sub"><span class="kpi-trend up">↑ +3.2%</span></div></div><div class="kpi-card purple"><div class="kpi-label">PRÉCISION DIAG.</div><div class="kpi-val" style="color:var(--purple)">98%</div><div class="kpi-sub"><span style="font-size:11px;color:var(--text2)">Faux positifs: 2%</span></div></div></div><div class="row row-2"><div class="card"><div class="card-header"><div class="card-title"><span class="card-dot" style="background:var(--green)"></span> Évolution MTTR — 6 mois</div></div><div class="card-body"><div class="chart-wrap-tall"><canvas id="mttrChart"></canvas></div></div></div><div class="card"><div class="card-header"><div class="card-title"><span class="card-dot" style="background:var(--amber)"></span> TRS mensuel</div></div><div class="card-body"><div class="chart-wrap-tall"><canvas id="trsChart"></canvas></div></div></div></div>`;
+}
+
+function equipeHTML() {
+  const team = [
+    {name:'AWalid chaoui', role:'Directeur Général', initials:'AB', color:'#818CF8', bg:'rgba(129,140,248,0.15)', status:'En ligne', interventions:0},
+    {name:'Chraibi mohamed', role:"Chef d'Équipe", initials:'RB', color:'#34D399', bg:'rgba(52,211,153,0.15)', status:'En ligne', interventions:7},
+    {name:'Hajar ettakafi', role:'Électricien', initials:'KA', color:'#FBBF24', bg:'rgba(251,191,36,0.15)', status:'En intervention', interventions:24},
+    {name:'Akram Chakoud', role:'Ingénieure Méthodes', initials:'ST', color:'#F472B6', bg:'rgba(244,114,182,0.15)', status:'En ligne', interventions:11},
+    {name:'Youssef mohamed', role:'Stagiaire', initials:'OF', color:'#A78BFA', bg:'rgba(167,139,250,0.15)', status:'En formation', interventions:3},
+  ];
+  return `<div class="team-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;">${team.map(t => `<div class="card" style="padding:0;"><div class="card-body"><div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;"><div style="width:48px;height:48px;border-radius:50%;background:${t.bg};color:${t.color};display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;font-size:16px;flex-shrink:0;">${t.initials}</div><div style="min-width:0;"><div style="font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.name}</div><div style="font-size:12px;color:var(--text2)">${t.role}</div></div></div><div style="border-top:1px solid var(--border);padding-top:12px;display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:10px;color:var(--text3);font-family:var(--mono)">INTERVENTIONS</div><div style="font-family:var(--display);font-size:22px;font-weight:700;color:${t.color}">${t.interventions}</div></div><span class="tag" style="color:${t.status.includes('intervention')?'var(--amber)':t.status.includes('formation')?'var(--purple)':'var(--green)'};border-color:${t.status.includes('intervention')?'rgba(245,158,11,0.3)':t.status.includes('formation')?'rgba(139,92,246,0.3)':'rgba(16,185,129,0.3)'};background:${t.status.includes('intervention')?'rgba(245,158,11,0.07)':t.status.includes('formation')?'rgba(139,92,246,0.07)':'rgba(16,185,129,0.07)'}">${t.status}</span></div></div></div>`).join('')}</div>`;
+}
+
+function configHTML() {
+  return `<div class="row row-2"><div class="card"><div class="card-header"><div class="card-title"><span class="card-dot" style="background:var(--accent)"></span> Paramètres Boîtier</div></div><div class="card-body">${[
+    ['Adresse IP','192.168.1.100'],
+    ['Port HMI Web','8080'],
+    ['Modèle','ESP32-S3 Dual Core'],
+    ['Firmware','v2.4.1'],
+    ['Fréquence échantillonnage','1 kHz'],
+    ['Mode communication','Wi-Fi + RS485'],
+  ].map(([k,v]) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;gap:8px;"><span style="color:var(--text2)">${k}</span><span style="font-family:var(--mono);color:var(--accent2);text-align:right">${v}</span></div>`).join('')}</div></div><div class="card"><div class="card-header"><div class="card-title"><span class="card-dot" style="background:var(--green)"></span> Seuils d'Alerte</div></div><div class="card-body">${[
+    ['Température max','85°C','var(--red)'],
+    ['Courant déséquilibre','±15%','var(--amber)'],
+    ['Vibration critique','5.0 mm/s','var(--red)'],
+    ['Facteur de puissance min','0.85','var(--amber)'],
+    ['Tension déséquilibre','±5%','var(--amber)'],
+    ['Criticité AMDEC alerte','≥60','var(--red)'],
+  ].map(([k,v,c]) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;gap:8px;"><span style="color:var(--text2)">${k}</span><span style="font-family:var(--mono);color:${c}">${v}</span></div>`).join('')}</div></div></div>`;
+}
+
+// ===== CHARTS =====
+function initCharts(page) {
+  Object.values(activeCharts).forEach(ch => ch?.destroy());
+  activeCharts = {};
+  if (page === 'dashboard') {
+    const rt = document.getElementById('realtimeChart');
+    if (rt) activeCharts.realtime = new Chart(rt, { type:'line', data:{ labels:Array.from({length:20}, (_,i)=>`${i*3}s`), datasets:[{label:'Courant L1 (A)', data:[13.8,14.0,14.2,14.1,14.3,14.5,14.2,14.0,13.9,14.2,14.4,14.3,14.1,14.2,14.6,14.3,14.2,14.1,14.0,14.2], borderColor:'#3B82F6', backgroundColor:'rgba(59,130,246,0.08)', borderWidth:2, pointRadius:0, fill:true, tension:0.4}] }, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{grid:{color:'rgba(59,130,246,0.07)'}, ticks:{color:'#475569',font:{size:10}}}, y:{grid:{color:'rgba(59,130,246,0.07)'}, ticks:{color:'#475569'}, min:13, max:15}}} });
+    const par = document.getElementById('paretoChart');
+    if (par) activeCharts.pareto = new Chart(par, { type:'bar', data:{ labels:['Déséquil.','Surchauffe','Vibration','Court-circuit','Surcharge','Autre'], datasets:[{label:'Nb défauts', data:[32,24,18,12,8,6], backgroundColor:'rgba(139,92,246,0.7)', borderColor:'#8B5CF6', borderWidth:1}] }, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{ticks:{color:'#475569',font:{size:10}}, grid:{color:'rgba(59,130,246,0.07)'}}, y:{ticks:{color:'#475569'}, grid:{color:'rgba(59,130,246,0.07)'}}}} });
+  }
+  if (page === 'kpi') {
+    const mt = document.getElementById('mttrChart');
+    if (mt) activeCharts.mttr = new Chart(mt, { type:'line', data:{ labels:['Déc','Jan','Fév','Mar','Avr','Mai'], datasets:[{label:'MTTR (min)', data:[45,38,28,18,12,8], borderColor:'#10B981', backgroundColor:'rgba(16,185,129,0.08)', borderWidth:2, pointRadius:4, fill:true, tension:0.3}] }, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{ticks:{color:'#475569'}, grid:{color:'rgba(59,130,246,0.07)'}}, y:{ticks:{color:'#475569'}, grid:{color:'rgba(59,130,246,0.07)'}, min:0}}} });
+    const tr = document.getElementById('trsChart');
+    if (tr) activeCharts.trs = new Chart(tr, { type:'bar', data:{ labels:['Déc','Jan','Fév','Mar','Avr','Mai'], datasets:[{label:'TRS (%)', data:[72,75,79,82,85,87], backgroundColor:'rgba(245,158,11,0.7)', borderColor:'#F59E0B', borderWidth:1}] }, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{ticks:{color:'#475569'}, grid:{color:'rgba(59,130,246,0.07)'}}, y:{ticks:{color:'#475569'}, grid:{color:'rgba(59,130,246,0.07)'}, min:60, max:100}}} });
+  }
+}
+
+// ===== EXPORT PDF =====
+async function exportToPDF() {
+  const element = document.getElementById('pageContent');
+  if (!element) return;
+  showToast("📑 Génération du PDF en cours...");
+  try {
+    const opt = { margin: [0.5,0.5,0.5,0.5], filename: `W-GUARD_${currentPage}_${new Date().toISOString().slice(0,19).replace(/:/g,'-')}.pdf`, image: { type:'jpeg', quality:0.95 }, html2canvas: { scale:2, useCORS:true, logging:false }, jsPDF: { unit:'in', format:'a4', orientation:'portrait' } };
+    await html2pdf().set(opt).from(element).save();
+    showToast("✅ PDF exporté avec succès !");
+  } catch(e) { console.error(e); showToast("❌ Erreur lors de l'export PDF", true); }
+}
+
+function logout() {
+  currentProfile = null;
+  closeSidebar();
+  document.getElementById('profileSelectionScreen').classList.remove('hidden');
+  document.getElementById('sidebar').style.display = 'none';
+  document.getElementById('mainApp').style.display = 'none';
+  document.getElementById('bottomNav').style.display = 'none';
+  buildProfileButtons();
+}
+
+// ===== EVENT LISTENERS =====
+document.getElementById('changeProfileBtn').addEventListener('click', logout);
+document.getElementById('pdfBtn').addEventListener('click', exportToPDF);
+document.getElementById('refreshBtn').addEventListener('click', () => {
+  if (currentProfile) showPage(currentPage);
+  showToast("🔄 Données actualisées", false);
+});
+
+// Init
+document.getElementById('sidebar').style.display = 'none';
+document.getElementById('mainApp').style.display = 'none';
+document.getElementById('bottomNav').style.display = 'none';
+buildProfileButtons();
+</script>
+
+<script>
+// ===== iOS TOUCH FIX =====
+document.addEventListener('touchstart', function(){}, {passive:true});
+
+window.addEventListener('resize', () => {
+  document.body.style.height = window.innerHeight + 'px';
+});
+</script>
+
+</body>
+</html>
